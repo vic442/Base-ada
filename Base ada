@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+/**
+ * @title WrappedADABase
+ * @dev A representation of Cardano (ADA) on the Base Network.
+ */
+contract WrappedADA is ERC20, Ownable {
+    constructor() ERC20("Wrapped ADA", "wADA") Ownable(msg.sender) {
+        // Initial supply for testing or bridge liquidity
+        _mint(msg.sender, 45_000_000_000 * 10**decimals());
+    }
+
+    /**
+     * @dev Bridge-only function to mint wADA when ADA is locked on Cardano.
+     */
+    function mint(address to, uint256 amount) external onlyOwner {
+        _mint(to, amount);
+    }
+
+    /**
+     * @dev Burn wADA when a user wants to bridge back to the Cardano mainnet.
+     */
+    function burn(uint256 amount) external {
+        _burn(msg.sender, amount);
+    }
+}
